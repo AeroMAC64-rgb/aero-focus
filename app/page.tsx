@@ -1,15 +1,17 @@
 'use client';
+export const dynamic = 'force-dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { sb } from '@/lib/supabase';
 import { ymd, hm, shift, streak } from '@/lib/util';
 
 type P = any; type T = { mode: 'study' | 'break'; status: 'idle' | 'running' | 'paused'; ends_at: string | null; remaining_ms: number | null };
-const c = sb();
 const mmss = (ms: number) => { const s = Math.ceil(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 
 export default function Home() {
+  const c = useMemo(() => sb(), []);
   const [p, setP] = useState<P>(null); const [t, setT] = useState<T | null>(null); const [rows, setRows] = useState<any[]>([]);
+
   const [now, setNow] = useState(Date.now()); const [focus, setFocus] = useState(false); const [toast, setToast] = useState(''); const [man, setMan] = useState(30);
   const uid = useRef(''); const done = useRef(false); const lock = useRef<any>(null);
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 3500); };
